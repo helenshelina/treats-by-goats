@@ -1,0 +1,23 @@
+name: Feature
+description: New product functionality
+labels: ["feature"]
+body:
+  - type: textarea
+    id: story
+    attributes:
+      label: User story
+      placeholder: As a <role>, I want <capability>, so that <benefit>.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: Given / When / Then — these become BDD scenarios.
+    validations:
+      required: true
+  - type: textarea
+    id: testing
+    attributes:
+      label: Test approach
+      description: Which levels (unit / API / DB / E2E), positive and negative cases.

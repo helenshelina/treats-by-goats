@@ -1,0 +1,23 @@
+name: Task
+description: A piece of work from the plan (tests, CI, docs, infra)
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: Goal
+      description: What we do and why.
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Scope
+      description: What is in and what is explicitly out.
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      placeholder: |
+        - [ ] ...
+    validations:
+      required: true
