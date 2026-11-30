@@ -1,0 +1,60 @@
+name: Bug report
+description: Something works differently than expected
+labels: ["bug"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary
+      description: One or two sentences — what is wrong and who is affected.
+    validations:
+      required: true
+  - type: dropdown
+    id: severity
+    attributes:
+      label: Severity
+      options:
+        - "High — data loss, security, money, or core flow blocked"
+        - "Medium — feature broken, workaround exists"
+        - "Low — cosmetic or minor"
+    validations:
+      required: true
+  - type: dropdown
+    id: environment
+    attributes:
+      label: Environment
+      multiple: true
+      options: [Local, CI, Preview, Production]
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. ...
+        2. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected result
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual result
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence
+      description: Screenshots, logs, request/response, trace. Never paste real customer data or secrets.
+  - type: textarea
+    id: notes
+    attributes:
+      label: Root cause / notes
+      description: Optional — suspected cause, affected code, related issues.
