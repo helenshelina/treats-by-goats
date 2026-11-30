@@ -1,0 +1,13 @@
+# Decisions
+
+Short records of decisions that shaped the project: what we chose, what else we
+considered and why. One file per decision, numbered in order. A decision is never
+edited after it is accepted — if it changes, a new record supersedes it.
+
+| # | Decision | Status |
+| --- | --- | --- |
+| [0001](0001-fresh-public-repository.md) | Publish as a new repository with fresh history | Accepted |
+| [0002](0002-environment-specific-data-in-env.md) | Environment-specific and business data live in env, not code | Accepted |
+| [0003](0003-issue-driven-workflow.md) | Issue-driven workflow on GitHub | Accepted |
+
+New record: copy [`template.md`](template.md) to `NNNN-short-title.md`.
