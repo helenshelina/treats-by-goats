@@ -13,8 +13,11 @@ export async function GET(request: Request) {
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL;
   const ownerChatId = process.env.TELEGRAM_OWNER_CHAT_ID;
 
-  if (!token || !siteUrl) {
-    return NextResponse.json({ error: 'TELEGRAM_BOT_TOKEN or NEXT_PUBLIC_SITE_URL not set' }, { status: 500 });
+  if (!token || !siteUrl || !webhookSecret) {
+    return NextResponse.json(
+      { error: 'TELEGRAM_BOT_TOKEN, NEXT_PUBLIC_SITE_URL and TELEGRAM_WEBHOOK_SECRET must be set' },
+      { status: 500 },
+    );
   }
 
   const webhookUrl = `${siteUrl}/api/telegram/webhook`;
@@ -24,7 +27,7 @@ export async function GET(request: Request) {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       url: webhookUrl,
-      ...(webhookSecret ? { secret_token: webhookSecret } : {}),
+      secret_token: webhookSecret,
     }),
   });
   const webhookResult = await webhookRes.json();
