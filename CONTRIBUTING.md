@@ -12,7 +12,7 @@ This project is run like a team project, even with one person in every role.
 4. Open a **pull request** using the template, with `Closes #N` so the issue closes on merge.
 5. A PR merges only when CI is green and the change has been reviewed.
 
-Longer investigations and design decisions ("which approach and why") live in the wiki, not in PR descriptions. A PR links the relevant page when there is one.
+Longer investigations and design decisions ("which approach and why") live in [`docs/decisions/`](docs/decisions/), not in PR descriptions. A PR links the relevant page when there is one.
 
 ## Bugs
 
