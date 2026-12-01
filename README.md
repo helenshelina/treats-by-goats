@@ -1,5 +1,21 @@
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
+## Local development
+
+Requirements: Node.js 22+, Docker or Podman (for the local database).
+
+```bash
+npm ci
+npm run db:start        # local Supabase: Postgres + REST API, schema from supabase/migrations, data from supabase/seed.sql
+cp .env.example .env.local
+npm run db:status       # copy API_URL, ANON_KEY and SERVICE_ROLE_KEY into .env.local
+npm run dev
+```
+
+- `npm run db:reset` recreates the database from migrations and seed (all local changes are lost).
+- Local data is fictional. Tests never use the production database.
+- Telegram and Nova Poshta variables can stay empty for the web shop.
+
 ## Telegram bot for owner
 
 The project includes a standalone Telegram bot process in `bot/index.ts`.
