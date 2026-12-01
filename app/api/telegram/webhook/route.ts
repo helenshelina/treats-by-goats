@@ -1,3 +1,4 @@
+import { timingSafeEqual } from 'crypto';
 import { createClient } from '@supabase/supabase-js';
 import { NextResponse } from 'next/server';
 import { generateNakladnaPdf, nextNakladnaNumber, formatMoneyUk, formatWeightKg } from '@/lib/nakladna';
@@ -2303,14 +2304,26 @@ async function handleCommand(command: string, chatId: string, isOwner: boolean, 
 
 // ─── Webhook endpoint ─────────────────────────────────────────────────────────
 
+function safeEqual(a: string, b: string): boolean {
+  const left = Buffer.from(a);
+  const right = Buffer.from(b);
+  return left.length === right.length && timingSafeEqual(left, right);
+}
+
 export async function POST(request: Request) {
   try {
+    // Fail closed: без налаштованого секрету webhook не приймає нічого,
+    // інакше будь-хто міг би надіслати підроблений update від імені
+    // власниці (#9). Telegram додає цей заголовок до кожного запиту,
+    // якщо секрет передано в setWebhook (див. /api/telegram/setup).
     const secret = process.env.TELEGRAM_WEBHOOK_SECRET;
-    if (secret) {
-      const header = request.headers.get('x-telegram-bot-api-secret-token');
-      if (header !== secret) {
-        return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-      }
+    if (!secret) {
+      console.error('TELEGRAM_WEBHOOK_SECRET is not set, rejecting webhook request');
+      return NextResponse.json({ error: 'Webhook is not configured' }, { status: 503 });
+    }
+    const header = request.headers.get('x-telegram-bot-api-secret-token');
+    if (!header || !safeEqual(header, secret)) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
     const update = await request.json();
