@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { requireAdmin } from '@/lib/admin-auth';
 import { getDb, type Milk } from '@/lib/orders';
 import { findOrCreateClientByPhone } from '@/lib/clients';
 
@@ -21,6 +22,9 @@ type NewOrderBody = {
 // відомі на вході (введені там же, як на /calc), тож замовлення одразу
 // стартує з розрахованою сумою, без окремого кроку зважування ботом.
 export async function POST(req: Request) {
+  const unauthorized = await requireAdmin();
+  if (unauthorized) return unauthorized;
+
   const body = (await req.json()) as NewOrderBody;
   const { client_id, first_name, last_name, phone, city_ref, city_name, warehouse_ref, warehouse_name, comment, items } = body;
 
