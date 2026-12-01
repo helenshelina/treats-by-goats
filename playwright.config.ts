@@ -40,6 +40,11 @@ export default defineConfig({
       testDir: './tests/e2e',
       use: { ...devices['Pixel 7'] },
     },
+    {
+      name: 'e2e-mobile-safari',
+      testDir: './tests/e2e',
+      use: { ...devices['iPhone 14'] },
+    },
   ],
 
   webServer: externalBaseURL
