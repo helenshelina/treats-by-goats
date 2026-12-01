@@ -3,7 +3,7 @@ import { requireAdmin } from '@/lib/admin-auth';
 import { getDb, findOrderById } from '@/lib/orders';
 import { requestTtnForOrder } from '@/lib/ttn';
 
-export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
+export async function POST(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   const unauthorized = await requireAdmin();
   if (unauthorized) return unauthorized;
 
@@ -16,8 +16,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     return NextResponse.json({ ttn: order.ttn });
   }
 
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || new URL(request.url).origin;
-  const result = await requestTtnForOrder(order, baseUrl);
+  const result = await requestTtnForOrder(order);
   if (!result.ok) {
     return NextResponse.json({ error: result.error }, { status: 400 });
   }

@@ -462,8 +462,7 @@ async function generateTtnForOrder(chatId: string, order: OrderWithNumber) {
     return;
   }
 
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
-  const result = await requestTtnForOrder(order, baseUrl);
+  const result = await requestTtnForOrder(order);
 
   if (!result.ok) {
     await sendMessage(chatId, `❌ Не вдалося згенерувати ТТН: ${result.error}`);
