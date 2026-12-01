@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { requireAdmin } from '@/lib/admin-auth';
 import { getDb, findOrderById, parseWeighedItems } from '@/lib/orders';
 import { generateNakladnaPdf, nextNakladnaNumber, formatMoneyUk, formatWeightKg } from '@/lib/nakladna';
 
@@ -7,6 +8,9 @@ import { generateNakladnaPdf, nextNakladnaNumber, formatMoneyUk, formatWeightKg 
 // (nakladni), а не резервуємо новий номер щоразу, коли хтось тисне
 // "Завантажити" вдруге.
 export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
+  const unauthorized = await requireAdmin();
+  if (unauthorized) return unauthorized;
+
   const { id } = await params;
   const order = await findOrderById(id);
   if (!order) {
