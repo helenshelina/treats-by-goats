@@ -1,0 +1,53 @@
+import { defineConfig, devices } from '@playwright/test';
+import dotenv from 'dotenv';
+
+dotenv.config({ path: '.env.local', quiet: true });
+
+const isCI = !!process.env.CI;
+const port = Number(process.env.PORT ?? 3000);
+const externalBaseURL = process.env.BASE_URL;
+const baseURL = externalBaseURL ?? `http://localhost:${port}`;
+
+export default defineConfig({
+  testDir: './tests',
+  fullyParallel: true,
+  forbidOnly: isCI,
+  retries: isCI ? 2 : 0,
+  workers: isCI ? 2 : undefined,
+  reporter: isCI
+    ? [['list'], ['html', { open: 'never' }], ['github']]
+    : [['list'], ['html', { open: 'never' }]],
+
+  use: {
+    baseURL,
+    trace: 'on-first-retry',
+    screenshot: 'only-on-failure',
+    video: 'retain-on-failure',
+  },
+
+  projects: [
+    {
+      name: 'api',
+      testDir: './tests/api',
+    },
+    {
+      name: 'e2e-chromium',
+      testDir: './tests/e2e',
+      use: { ...devices['Desktop Chrome'] },
+    },
+    {
+      name: 'e2e-mobile',
+      testDir: './tests/e2e',
+      use: { ...devices['Pixel 7'] },
+    },
+  ],
+
+  webServer: externalBaseURL
+    ? undefined
+    : {
+        command: isCI ? `npm run build && npm run start -- -p ${port}` : `npm run dev -- -p ${port}`,
+        url: baseURL,
+        reuseExistingServer: !isCI,
+        timeout: 180_000,
+      },
+});
