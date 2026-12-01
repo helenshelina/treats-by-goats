@@ -108,7 +108,7 @@ export default function CartDrawer({ open, onClose }: CartDrawerProps) {
         <div className="mt-6 border-t border-[var(--rule)] pt-4">
           <div className="flex items-center justify-between text-sm text-[var(--mid)]">
             <span>Товарів: {itemCount}</span>
-            <span className="text-lg font-black text-[var(--ink)]">{totalAmount} грн</span>
+            <span className="text-lg font-black text-[var(--ink)]" data-testid="cart-total">{totalAmount} грн</span>
           </div>
 
           <Link
