@@ -1,8 +1,12 @@
 import { NextResponse } from 'next/server';
+import { requireAdmin } from '@/lib/admin-auth';
 import { getDb, findOrderById } from '@/lib/orders';
 import { requestTtnForOrder } from '@/lib/ttn';
 
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
+  const unauthorized = await requireAdmin();
+  if (unauthorized) return unauthorized;
+
   const { id } = await params;
   const order = await findOrderById(id);
   if (!order) {
