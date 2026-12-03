@@ -20,6 +20,7 @@ import {
   deliveryLocationLine,
 } from '@/lib/orders';
 import { requestTtnForOrder } from '@/lib/ttn';
+import { signTgRef } from '@/lib/tg-ref';
 import { findOrCreateClientByPhone } from '@/lib/clients';
 
 // ─── Types ───────────────────────────────────────────────────────────────────
@@ -2178,7 +2179,7 @@ async function handleCommand(command: string, chatId: string, isOwner: boolean, 
     await sendMessage(
       chatId,
       'Привіт! 🧀 Я бот сироварні «Гостинці від Кози».',
-      { inline_keyboard: [[{ text: '🛒 Просто замовити', url: `${siteUrl}?ref=${chatId}` }]] },
+      { inline_keyboard: [[{ text: '🛒 Просто замовити', url: `${siteUrl}?ref=${signTgRef(chatId)}` }]] },
     );
 
     onboardingState.set(chatId, { step: 'phone', username: from?.username ?? '', firstName: from?.first_name ?? '' });
@@ -2218,7 +2219,7 @@ async function handleCommand(command: string, chatId: string, isOwner: boolean, 
     await sendMessage(chatId, '🧀 Обирай сир на нашому сайті:', {
       inline_keyboard: [[{
         text: '🛒 Перейти до магазину',
-        url: `${siteUrl}?ref=${chatId}`,
+        url: `${siteUrl}?ref=${signTgRef(chatId)}`,
       }]],
     });
     return;

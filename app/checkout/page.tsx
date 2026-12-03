@@ -115,7 +115,7 @@ export default function CheckoutPage() {
       return;
     }
 
-    fetch(`/api/client-profile?chat_id=${encodeURIComponent(tgRef)}`)
+    fetch(`/api/client-profile?ref=${encodeURIComponent(tgRef)}`)
       .then((res) => (res.ok ? res.json() : null))
       .then((payload: { client?: ClientProfile | null } | null) => {
         const client = payload?.client;

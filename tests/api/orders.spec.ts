@@ -43,3 +43,15 @@ test.describe('POST /api/orders', () => {
     expect(client).toEqual({ phone: toInternationalPhone(payload.phoneNumber), first_name: payload.first_name });
   });
 });
+
+test.describe('POST /api/orders with a Telegram ref', () => {
+  test('ignores an unsigned ref and leaves the referenced client untouched', async ({ ordersApi, db }) => {
+    const before = await db.from('clients').select('last_order_ref, next_remind_at').eq('id', seed.clients.subscribed.id).single();
+
+    const { response } = await ordersApi.create({ ...buildOrder(), tg_ref: seed.clients.subscribed.telegramChatId });
+
+    expect(response.status()).toBe(200);
+    const after = await db.from('clients').select('last_order_ref, next_remind_at').eq('id', seed.clients.subscribed.id).single();
+    expect(after.data).toEqual(before.data);
+  });
+});

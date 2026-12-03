@@ -53,6 +53,7 @@ jobs:
             echo "NEXT_PUBLIC_SITE_URL=http://localhost:3000"
             echo "ADMIN_PASSWORD=ci-admin-password"
             echo "CRON_SECRET=ci-cron-secret"
+            echo "TELEGRAM_WEBHOOK_SECRET=ci-webhook-secret"
           } > .env.local
 
       - name: Install Playwright browsers
