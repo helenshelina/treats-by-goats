@@ -106,7 +106,7 @@ Migrations folder has only incremental changes — the initial schema (`catalog`
 | Nova Poshta API | Cities, branches, TTN | Mock (TTN creates real shipments!) |
 | Vercel Cron | Digest, reminders | Call routes directly with secret |
 
-## 7. Security findings
+## 7. Security findings (all fixed)
 
 Found by code review, **not** exploited against production.
 
