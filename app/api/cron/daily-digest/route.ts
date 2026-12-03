@@ -1,23 +1,11 @@
 import { createClient } from '@supabase/supabase-js';
+import { isCronAuthorized } from '@/lib/cron-auth';
 import { NextResponse } from 'next/server';
 import { runDailyDigest } from '@/lib/daily-digest';
 
 export const dynamic = 'force-dynamic';
 
 const RELAY_MESSAGE_RETENTION_DAYS = 30;
-
-function isAuthorized(request: Request) {
-  const cronSecret = process.env.CRON_SECRET;
-
-  if (!cronSecret) {
-    return false;
-  }
-
-  const authHeader = request.headers.get('authorization');
-  const secretFromQuery = new URL(request.url).searchParams.get('secret');
-
-  return authHeader === `Bearer ${cronSecret}` || secretFromQuery === cronSecret;
-}
 
 async function cleanupOldRelayMessages() {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
@@ -44,7 +32,7 @@ async function cleanupOldRelayMessages() {
 }
 
 export async function GET(request: Request) {
-  if (!isAuthorized(request)) {
+  if (!isCronAuthorized(request)) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
