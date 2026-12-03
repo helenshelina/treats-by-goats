@@ -30,7 +30,7 @@ jobs:
   tests:
     name: Tests (API + E2E)
     needs: static
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
@@ -58,8 +58,26 @@ jobs:
             echo "TELEGRAM_BOT_TOKEN=000000000:test-bot-token"
           } > .env.local
 
+      - name: Read Playwright version
+        id: playwright
+        run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Playwright browsers
+        id: browsers-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}-chromium-webkit
+
       - name: Install Playwright browsers
+        if: steps.browsers-cache.outputs.cache-hit != 'true'
+        timeout-minutes: 12
         run: npx playwright install --with-deps chromium webkit
+
+      - name: Install browser system dependencies
+        if: steps.browsers-cache.outputs.cache-hit == 'true'
+        timeout-minutes: 12
+        run: npx playwright install-deps chromium webkit
 
       - name: Run tests
         run: npx playwright test
