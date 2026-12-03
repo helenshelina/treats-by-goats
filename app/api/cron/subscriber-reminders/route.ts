@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
+import { isCronAuthorized } from '@/lib/cron-auth';
 import { NextResponse } from 'next/server';
 
 export const dynamic = 'force-dynamic';
@@ -25,13 +26,6 @@ function todayKyiv() {
   }).format(new Date()); // формат YYYY-MM-DD
 }
 
-function isAuthorized(request: Request) {
-  const cronSecret = process.env.CRON_SECRET;
-  if (!cronSecret) return false;
-  const authHeader = request.headers.get('authorization');
-  return authHeader === `Bearer ${cronSecret}`;
-}
-
 async function sendTelegramMessage(chatId: string, text: string, keyboard?: object) {
   const token = process.env.TELEGRAM_BOT_TOKEN!;
   await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
@@ -56,7 +50,7 @@ async function sendTelegramMessage(chatId: string, text: string, keyboard?: obje
 // порахувати замовлення і встигнути відправити. <= today (не =) все одно
 // підхоплює тих, хто став "due" ще до середи, якщо раптом щось пропустили.
 export async function GET(request: Request) {
-  if (!isAuthorized(request)) {
+  if (!isCronAuthorized(request)) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
