@@ -2,6 +2,7 @@ import { createClient } from '@supabase/supabase-js';
 import { NextResponse } from 'next/server';
 import type { CartItem } from '@/types';
 import { verifyTgRef } from '@/lib/tg-ref';
+import { priceCart } from '@/lib/pricing';
 import { deliveryLocationLine, type DeliveryType } from '@/lib/orders';
 
 const ORDER_NUMBER_MAX_PER_MONTH = 999;
@@ -142,7 +143,6 @@ export async function POST(request: Request) {
       comment,
       offer_novelties,
       items,
-      total,
       tg_ref,
     } = body as {
       first_name?: string;
@@ -162,8 +162,8 @@ export async function POST(request: Request) {
       warehouse_number?: string;
       comment?: string | null;
       offer_novelties?: boolean;
-      items: CartItem[];
-      total: number;
+      items: unknown[];
+      total?: number;
       tg_ref?: string | null;
     };
 
@@ -203,6 +203,22 @@ export async function POST(request: Request) {
       items.length === 0
     ) {
       return NextResponse.json({ error: 'Недостатньо даних для замовлення' }, { status: 400 });
+    }
+
+    const productIds = items
+      .map((item) => (item as { product?: { id?: unknown } })?.product?.id)
+      .filter((id): id is string => typeof id === 'string');
+    const { data: catalogRows, error: catalogError } = await db
+      .from('catalog')
+      .select('id, name, description, price, milk, unit, in_stock, image, type')
+      .in('id', productIds.length ? productIds : ['00000000-0000-0000-0000-000000000000']);
+    if (catalogError) {
+      throw catalogError;
+    }
+
+    const cart = priceCart(items, catalogRows ?? []);
+    if (!cart.ok) {
+      return NextResponse.json({ error: cart.error }, { status: 400 });
     }
 
     const normalizedPhone = normalizePhone(phoneNumber);
@@ -261,9 +277,9 @@ export async function POST(request: Request) {
       .from('orders')
       .insert({
         client_id: clientId,
-        items,
-        total,
-        estimated_total: total,
+        items: cart.items,
+        total: cart.total,
+        estimated_total: cart.total,
         status: 'new',
         nova_poshta_city: deliveryType === 'np' ? cityName : null,
         nova_poshta_warehouse: deliveryType === 'np' ? warehouseText : null,
@@ -336,8 +352,8 @@ export async function POST(request: Request) {
         warehouseText,
         comment: normalizedComment,
         offerNovelties,
-        total,
-        items,
+        total: cart.total,
+        items: cart.items,
         telegramUsername: existingClient?.telegram_username ?? null,
       });
     } catch (notificationError) {
