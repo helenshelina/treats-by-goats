@@ -1,6 +1,6 @@
 # Treats by Goats
 
-[![CI](https://github.com/helenshelina/treats-by-goats/actions/workflows/ci.yml/badge.svg)](https://github.com/helenshelina/treats-by-goats/actions/workflows/ci.yml)
+[![CI](https://github.com/helenshelina/treats-by-goats/actions/workflows/ci.yml/badge.svg)](https://github.com/helenshelina/treats-by-goats/actions/workflows/ci.yml) [![Test report](https://img.shields.io/badge/test%20report-Playwright-2EAD33)](https://helenshelina.github.io/treats-by-goats/)
 
 A real online shop of a small Ukrainian goat farm — and a QA portfolio built on top of it.
 The shop is live at **[treats-by-goats.farm](https://treats-by-goats.farm)** and serves real customers;
@@ -75,6 +75,7 @@ Every pull request and every push to `main` runs [`ci.yml`](.github/workflows/ci
 
 1. **Lint & typecheck** — ESLint, `tsc`
 2. **Tests** — local Supabase in the runner, production build of the app, the full Playwright suite in Chromium and WebKit; HTML report and failure traces as artifacts
+3. **Publish test report** — on `main`, the Playwright HTML report is published to [GitHub Pages](https://helenshelina.github.io/treats-by-goats/)
 
 ## How the work is organised
 
