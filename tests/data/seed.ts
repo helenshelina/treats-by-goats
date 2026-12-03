@@ -31,6 +31,13 @@ export const seed = {
       milk: 'cow' as const,
       unit: 'шматочок ~200г',
     },
+    soft: {
+      id: '00000000-0000-4000-a000-000000000004',
+      name: "М'який",
+      price: 160,
+      milk: 'goat' as const,
+      unit: 'шматочок ~200г',
+    },
     largeSet: {
       id: '00000000-0000-4000-a000-000000000009',
       name: 'Великий набір',

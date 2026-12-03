@@ -55,3 +55,34 @@ test.describe('POST /api/orders with a Telegram ref', () => {
     expect(after.data).toEqual(before.data);
   });
 });
+
+test.describe('POST /api/orders: prices come from the catalog', () => {
+  test('ignores prices and total sent by the client', async ({ ordersApi, db }) => {
+    const tampered = cartItem(seed.products.brynza, 2);
+    tampered.product.price = 1;
+
+    const { response, body } = await ordersApi.create(buildOrder({ items: [tampered], total: 2 }));
+
+    expect(response.status()).toBe(200);
+    const { data: order } = await db.from('orders').select('total, estimated_total, items').eq('id', body.orderId!).single();
+    expect(order).toMatchObject({ total: seed.products.brynza.price * 2, estimated_total: seed.products.brynza.price * 2 });
+    expect(order!.items[0].product.price).toBe(seed.products.brynza.price);
+  });
+
+  const invalidCarts: Array<[string, unknown[]]> = [
+    ['an unknown product', [{ product: { id: '00000000-0000-4000-a000-0000000000ff', name: 'Fake', price: 1 }, quantity: 1 }]],
+    ['a product that is out of stock', [cartItem(seed.products.soft)]],
+    ['zero quantity', [cartItem(seed.products.brynza, 0)]],
+    ['a fractional quantity', [cartItem(seed.products.brynza, 1.5)]],
+    ['an item without a product id', [{ product: { name: 'Бринза', price: 160 }, quantity: 1 }]],
+  ];
+
+  for (const [name, items] of invalidCarts) {
+    test(`rejects ${name}`, async ({ ordersApi }) => {
+      const { response, body } = await ordersApi.create({ ...buildOrder(), items });
+
+      expect(response.status()).toBe(400);
+      expect(body).toEqual({ error: expect.any(String) });
+    });
+  }
+});
