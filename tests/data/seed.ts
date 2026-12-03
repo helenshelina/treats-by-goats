@@ -1,4 +1,5 @@
 export const seed = {
+  ownerChatId: '900000001',
   clients: {
     subscribed: {
       id: '00000000-0000-4000-b000-000000000001',

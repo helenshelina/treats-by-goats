@@ -4,11 +4,13 @@ import { CatalogPage } from '../pages/CatalogPage';
 import { Cleanup } from '../utils/cleanup';
 import { createAdminClient } from '../utils/db';
 import { OrdersApi } from '../utils/orders-api';
+import { TelegramWebhook } from '../utils/telegram-webhook';
 
 type TestFixtures = {
   cleanup: Cleanup;
   ordersApi: OrdersApi;
   catalogPage: CatalogPage;
+  webhook: TelegramWebhook;
 };
 
 type WorkerFixtures = {
@@ -31,6 +33,10 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
 
   ordersApi: async ({ request, cleanup }, use) => {
     await use(new OrdersApi(request, cleanup));
+  },
+
+  webhook: async ({ request }, use) => {
+    await use(new TelegramWebhook(request));
   },
 
   catalogPage: async ({ page }, use) => {

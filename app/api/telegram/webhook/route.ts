@@ -903,7 +903,27 @@ async function sendSubscribersList(chatId: string) {
 
 // ─── Обробники callback ───────────────────────────────────────────────────────
 
-async function handleCallback(callbackQueryId: string, data: string, chatId: string) {
+const CLIENT_CALLBACKS = new Set([
+  'client_contact_owner',
+  'client_set_address',
+  'client_change_frequency',
+  'client_toggle_subscribe',
+  'client_unsubscribe',
+  'onboard_skip',
+]);
+
+const CLIENT_CALLBACK_PREFIXES = ['copy_phone:', 'onboard_freq_', 'client_freq_', 'choose_for_me:', 'ac:', 'aw:'];
+
+function isClientCallback(data: string): boolean {
+  return CLIENT_CALLBACKS.has(data) || CLIENT_CALLBACK_PREFIXES.some((prefix) => data.startsWith(prefix));
+}
+
+async function handleCallback(callbackQueryId: string, data: string, chatId: string, isOwner: boolean) {
+  if (!isOwner && !isClientCallback(data)) {
+    await answerCallback(callbackQueryId);
+    return;
+  }
+
   // copy_phone
   if (data.startsWith('copy_phone:')) {
     await answerCallback(callbackQueryId, 'Номер скопійовано в буфер');
@@ -1014,6 +1034,10 @@ async function handleCallback(callbackQueryId: string, data: string, chatId: str
       .select('first_name, phone, frequency_weeks, telegram_chat_id, telegram_username, nova_poshta_city, nova_poshta_warehouse')
       .eq('id', clientId)
       .maybeSingle();
+    if (!client || client.telegram_chat_id !== chatId) {
+      await answerCallback(callbackQueryId);
+      return;
+    }
 
     await answerCallback(callbackQueryId, 'Дякуємо! Ми підберемо для вас 🧀');
 
@@ -2333,7 +2357,7 @@ export async function POST(request: Request) {
     if (update.callback_query) {
       const { id, data, message, from } = update.callback_query;
       const chatId = String(message?.chat?.id ?? from?.id ?? '');
-      await handleCallback(id, data ?? '', chatId);
+      await handleCallback(id, data ?? '', chatId, chatId === ownerChatId);
       return NextResponse.json({ ok: true });
     }
 
