@@ -17,7 +17,8 @@
     "test:e2e": "playwright test --project=e2e-chromium --project=e2e-mobile --project=e2e-mobile-safari",
     "test:smoke": "playwright test --grep @smoke",
     "test:report": "playwright show-report",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test:bot": "playwright test --project=bot"
   },
   "dependencies": {
     "@pdf-lib/fontkit": "^1.1.1",

@@ -54,6 +54,8 @@ jobs:
             echo "ADMIN_PASSWORD=ci-admin-password"
             echo "CRON_SECRET=ci-cron-secret"
             echo "TELEGRAM_WEBHOOK_SECRET=ci-webhook-secret"
+            echo "TELEGRAM_OWNER_CHAT_ID=900000001"
+            echo "TELEGRAM_BOT_TOKEN=000000000:test-bot-token"
           } > .env.local
 
       - name: Install Playwright browsers
