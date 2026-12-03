@@ -1,102 +1,108 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Treats by Goats
 
-## Local development
+[![CI](https://github.com/helenshelina/treats-by-goats/actions/workflows/ci.yml/badge.svg)](https://github.com/helenshelina/treats-by-goats/actions/workflows/ci.yml)
 
-Requirements: Node.js 22+, Docker or Podman (for the local database).
+A real online shop of a small Ukrainian goat farm — and a QA portfolio built on top of it.
+The shop is live at **[treats-by-goats.farm](https://treats-by-goats.farm)** and serves real customers;
+this repository adds a test framework, CI and a documented QA process to it, run the way a product team would.
+
+## What the product does
+
+| Part | Description |
+| --- | --- |
+| **Web shop** | Catalog with filters, cart, checkout with Nova Poshta delivery or a courier address |
+| **Admin** | Password-protected area for the owner: orders, clients, invoices (PDF), shipping labels |
+| **Telegram bot** | Order workflow for the owner (weigh-in, payment, shipping), reminders and profile for clients |
+| **Integrations** | Supabase (Postgres + RLS), Nova Poshta API, Telegram Bot API, Vercel Cron |
+
+Stack: Next.js 16 · TypeScript · Supabase · Vercel · Playwright · GitHub Actions.
+
+## Testing
+
+One Playwright Test runner for all levels, with shared fixtures, tags and one HTML report.
+
+| Level | What is checked | Where |
+| --- | --- | --- |
+| **API** | Status codes, response shape, negative cases, data written to the database | `tests/api` |
+| **Bot** | Fake Telegram updates sent to the webhook; state verified in the database | `tests/bot` |
+| **E2E** | User flows in Desktop Chrome, Android (Pixel 7) and iPhone (WebKit) | `tests/e2e` |
+
+Principles:
+
+- **Tests never touch production.** Local and CI databases are built from migrations and fictional seed data; the `db` fixture refuses any non-local database.
+- **Each test owns its data.** Factories create unique data, fixtures clean it up; seed data is read-only.
+- **User-facing locators first** (`getByRole`), `data-testid` only where there is no stable role or text.
+- **Every bug fix ships with a regression test** that fails on the old code.
+
+### Bugs found and fixed
+
+Found during the initial review of the existing product, each filed with steps to reproduce, fixed in its own PR and covered by regression tests:
+
+| Issue | Severity | Bug |
+| --- | --- | --- |
+| [#7](https://github.com/helenshelina/treats-by-goats/issues/7) | High | Admin API routes accessible without authentication |
+| [#8](https://github.com/helenshelina/treats-by-goats/issues/8) | High | Public endpoint created real Nova Poshta shipments |
+| [#9](https://github.com/helenshelina/treats-by-goats/issues/9) | High | Telegram webhook accepted forged updates |
+| [#10](https://github.com/helenshelina/treats-by-goats/issues/10) | Medium | Client profile exposed personal data by Telegram id (IDOR) |
+| [#11](https://github.com/helenshelina/treats-by-goats/issues/11) | Medium | Owner-only bot buttons did not verify the sender |
+| [#12](https://github.com/helenshelina/treats-by-goats/issues/12) | Low | Order API trusted prices sent by the browser |
+| [#13](https://github.com/helenshelina/treats-by-goats/issues/13) | Low | No login rate limiting; secret in query string |
+
+## Run locally
+
+Requirements: Node.js 20+, Docker or Podman.
 
 ```bash
 npm ci
-npm run db:start        # local Supabase: Postgres + REST API, schema from supabase/migrations, data from supabase/seed.sql
-cp .env.example .env.local
-npm run db:status       # copy API_URL, ANON_KEY and SERVICE_ROLE_KEY into .env.local
-npm run dev
+npx playwright install
+npm run db:start            # local Supabase: migrations + seed
+cp .env.example .env.local  # then copy API_URL, ANON_KEY, SERVICE_ROLE_KEY from `npm run db:status`
+npm run dev                 # http://localhost:3000
 ```
 
-- `npm run db:reset` recreates the database from migrations and seed (all local changes are lost).
-- Local data is fictional. Tests never use the production database.
-- Telegram and Nova Poshta variables can stay empty for the web shop.
+| Command | What it does |
+| --- | --- |
+| `npm test` | All tests (starts the app automatically) |
+| `npm run test:api` / `test:bot` / `test:e2e` | One level |
+| `npm run test:smoke` | Tests tagged `@smoke` |
+| `npx playwright test --ui` | Interactive mode: run and watch tests step by step |
+| `npm run test:report` | HTML report of the last run |
+| `npm run db:reset` | Rebuild the local database from migrations and seed |
 
-## Telegram bot for owner
+## CI
 
-The project includes a standalone Telegram bot process in `bot/index.ts`.
+Every pull request and every push to `main` runs [`ci.yml`](.github/workflows/ci.yml):
 
-### Required env variables
+1. **Lint & typecheck** — ESLint, `tsc`
+2. **Tests** — local Supabase in the runner, production build of the app, the full Playwright suite in Chromium and WebKit; HTML report and failure traces as artifacts
 
-Add these values to `.env.local` and your production environment (for example, in Vercel project settings):
+## How the work is organised
 
-```env
-TELEGRAM_BOT_TOKEN=...
-TELEGRAM_OWNER_CHAT_ID=...
-DEFAULT_PARCEL_WEIGHT=1.5
-CRON_SECRET=...
+- Every change starts as an [issue](https://github.com/helenshelina/treats-by-goats/issues) (bug, task or feature form) and lands through a pull request that closes it — see [CONTRIBUTING.md](CONTRIBUTING.md).
+- Work is planned on a GitHub Project board with weekly milestones.
+- Decisions with trade-offs are recorded in [`docs/decisions`](docs/decisions) (ADRs).
+- [`docs/feature-map.md`](docs/feature-map.md) maps pages, API routes, bot commands and data — the input for the test plan.
+
+## Repository structure
+
+```
+app/, components/, lib/    Next.js application
+supabase/                  migrations (schema as code) and seed data
+tests/
+  api/  bot/  e2e/         tests by level
+  fixtures/                test.extend: db, cleanup, ordersApi, webhook, pages
+  pages/                   Page Objects
+  data/                    factories and seed references
+  utils/                   database client, API helpers, cleanup
+docs/                      feature map, decisions
+.github/                   CI workflow, issue forms, PR template
 ```
 
-Optional for bot deployment outside the Next.js server container:
+## Roadmap
 
-```env
-APP_BASE_URL=https://your-site.example.com
-```
-
-`APP_BASE_URL` is used by the bot when it calls `/api/novaposhta/ttn` to generate TTN.
-
-### Run bot locally
-
-```bash
-npm run bot
-```
-
-The bot is a separate process and should run independently of `npm run dev`.
-
-### Production options
-
-- Run the bot as a worker on Railway or Render (recommended for polling mode).
-- Or switch to webhook mode with scheduled triggers (for example, Vercel Cron + webhook endpoint).
-
-### Vercel Cron daily digest
-
-Daily reminders are available via `GET /api/cron/daily-digest` and configured in `vercel.json`.
-
-- Two cron entries are set at `06:00 UTC` and `07:00 UTC`.
-- The endpoint sends digest only when local time in `Europe/Kiev` is exactly `09:00`.
-- This handles DST automatically without manual schedule changes.
-
-Security:
-
-- Set `CRON_SECRET` in Vercel.
-- Vercel sends `Authorization: Bearer <CRON_SECRET>` to cron route automatically.
-- The endpoint rejects unauthorized requests.
-
-## Getting Started
-
-First, run the development server:
-
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
-
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- [x] Local database, Playwright framework, CI on every PR
+- [x] Security review of the existing product and fixes
+- [ ] API tests for every route with schema validation, DB/RLS tests, full bot workflow
+- [ ] E2E checkout flows (BDD), tests against Vercel preview, nightly regression, production smoke
+- [ ] Accessibility, visual regression, performance (k6), security scans
+- [ ] Monitoring, alerting and runbooks; AWS backups
