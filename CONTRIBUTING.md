@@ -20,6 +20,14 @@ Longer investigations and design decisions ("which approach and why") live in [`
 - Every bug fix ships with a regression test that fails before the fix.
 - Never paste real customer data or secrets into issues, tests or screenshots.
 
+## Tests
+
+- Find elements the way users do: `getByRole` → `getByLabel` / `getByText` → `getByTestId` only where there is no stable role or text ([ADR 0006](docs/decisions/0006-locator-strategy.md)).
+- `data-testid` values are kebab-case and describe what the element is (`cart-total`); add them in the PR that adds the test.
+- Locators live in Page Objects (`tests/pages`). Tests import `test` and `expect` from `tests/fixtures`.
+- Seed data is read-only; a test creates the data it changes and the fixtures clean it up ([ADR 0007](docs/decisions/0007-fixtures-and-test-data.md)).
+- No `waitForTimeout`: rely on auto-waiting and web-first assertions.
+
 ## Labels
 
 | Group | Labels |

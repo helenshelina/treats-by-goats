@@ -11,5 +11,7 @@ edited after it is accepted — if it changes, a new record supersedes it.
 | [0003](0003-issue-driven-workflow.md) | Issue-driven workflow on GitHub | Accepted |
 | [0004](0004-baseline-migration.md) | Single baseline migration for the existing schema | Accepted |
 | [0005](0005-playwright-test-runner.md) | One Playwright runner with projects per test type | Accepted |
+| [0006](0006-locator-strategy.md) | Locator strategy: user-facing first, test ids where needed | Accepted |
+| [0007](0007-fixtures-and-test-data.md) | Fixtures own test data and clean it up | Accepted |
 
 New record: copy [`template.md`](template.md) to `NNNN-short-title.md`.

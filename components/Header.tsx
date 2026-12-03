@@ -40,7 +40,7 @@ export default function Header() {
             >
               <span>🛒</span>
               <span>Кошик</span>
-              <span className="text-[12px] font-black text-[var(--ink)]">
+              <span className="text-[12px] font-black text-[var(--ink)]" data-testid="cart-count">
                 {itemCount}
               </span>
             </button>

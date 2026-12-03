@@ -36,7 +36,7 @@ export default function ProductCard({ product, onOpen }: ProductCardProps) {
   };
 
   return (
-    <article className="product-card flex flex-col">
+    <article className="product-card flex flex-col" data-testid="product-card">
       <button type="button" onClick={() => onOpen(product)} className="block overflow-hidden border-b border-[var(--rule)] pb-2 text-left">
         <div className="relative flex h-64 items-center justify-center overflow-hidden bg-transparent">
           {product.image ? (
@@ -66,7 +66,7 @@ export default function ProductCard({ product, onOpen }: ProductCardProps) {
 
         <div className="mt-5 flex items-end justify-end gap-2">
           <div className="text-[11px] font-light text-[var(--mid)]">{product.unit}</div>
-          <div className="text-[23px] font-black text-[var(--ink)]">{product.price} грн</div>
+          <div className="text-[23px] font-black text-[var(--ink)]" data-testid="product-price">{product.price} грн</div>
         </div>
       </div>
 
