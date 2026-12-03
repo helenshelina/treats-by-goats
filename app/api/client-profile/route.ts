@@ -1,5 +1,6 @@
 import { createClient } from '@supabase/supabase-js';
 import { NextResponse } from 'next/server';
+import { verifyTgRef } from '@/lib/tg-ref';
 
 export const dynamic = 'force-dynamic';
 
@@ -12,10 +13,10 @@ function getDb() {
 }
 
 export async function GET(request: Request) {
-  const chatId = new URL(request.url).searchParams.get('chat_id');
+  const chatId = verifyTgRef(new URL(request.url).searchParams.get('ref'));
 
   if (!chatId) {
-    return NextResponse.json({ error: 'chat_id is required' }, { status: 400 });
+    return NextResponse.json({ error: 'Invalid or missing ref' }, { status: 400 });
   }
 
   const db = getDb();

@@ -1,4 +1,13 @@
 export const seed = {
+  clients: {
+    subscribed: {
+      id: '00000000-0000-4000-b000-000000000001',
+      firstName: 'Тестова',
+      lastName: 'Клієнтка',
+      phone: '+380500000001',
+      telegramChatId: '100000001',
+    },
+  },
   products: {
     brynza: {
       id: '00000000-0000-4000-a000-000000000001',

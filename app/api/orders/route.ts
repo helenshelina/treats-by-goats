@@ -1,6 +1,7 @@
 import { createClient } from '@supabase/supabase-js';
 import { NextResponse } from 'next/server';
 import type { CartItem } from '@/types';
+import { verifyTgRef } from '@/lib/tg-ref';
 import { deliveryLocationLine, type DeliveryType } from '@/lib/orders';
 
 const ORDER_NUMBER_MAX_PER_MONTH = 999;
@@ -345,11 +346,12 @@ export async function POST(request: Request) {
 
     await db.from('orders').update({ order_number: orderNumber }).eq('id', order.id);
 
-    if (tg_ref) {
+    const tgChatId = verifyTgRef(tg_ref);
+    if (tgChatId) {
       const { data: subClient } = await db
         .from('clients')
         .select('frequency_weeks')
-        .eq('telegram_chat_id', tg_ref)
+        .eq('telegram_chat_id', tgChatId)
         .maybeSingle();
 
       if (subClient?.frequency_weeks) {
@@ -358,11 +360,11 @@ export async function POST(request: Request) {
         await db.from('clients').update({
           last_order_ref: 'bot',
           next_remind_at: nextRemind.toISOString().split('T')[0],
-        }).eq('telegram_chat_id', tg_ref);
+        }).eq('telegram_chat_id', tgChatId);
       } else {
         await db.from('clients').update({
           last_order_ref: 'bot',
-        }).eq('telegram_chat_id', tg_ref);
+        }).eq('telegram_chat_id', tgChatId);
       }
     }
 
