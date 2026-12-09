@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
+import { novaPoshtaApiUrl } from '@/lib/external-apis';
 
 // Створення ТТН у Новій Пошті. Викликається напряму з lib/ttn.ts (бот і
 // /admin), а не через публічний HTTP-роут: раніше /api/novaposhta/ttn був
@@ -77,7 +78,7 @@ export async function createNovaPoshtaTtn(input: CreateTtnInput): Promise<string
     contactRecipientRef = existingClient.np_contact_ref;
   } else {
     // Створюємо нового отримувача в НП
-    const recipientRes = await fetch('https://api.novaposhta.ua/v2.0/json/', {
+    const recipientRes = await fetch(novaPoshtaApiUrl(), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -123,7 +124,7 @@ export async function createNovaPoshtaTtn(input: CreateTtnInput): Promise<string
   }
 
   // Крок 2 — створити ТТН
-  const response = await fetch('https://api.novaposhta.ua/v2.0/json/', {
+  const response = await fetch(novaPoshtaApiUrl(), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({

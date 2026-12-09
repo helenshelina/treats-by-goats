@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { isCronAuthorized } from '@/lib/cron-auth';
+import { telegramApiUrl } from '@/lib/external-apis';
 
 export async function GET(request: Request) {
   if (!isCronAuthorized(request)) {
@@ -20,7 +21,7 @@ export async function GET(request: Request) {
 
   const webhookUrl = `${siteUrl}/api/telegram/webhook`;
 
-  const webhookRes = await fetch(`https://api.telegram.org/bot${token}/setWebhook`, {
+  const webhookRes = await fetch(telegramApiUrl(token, 'setWebhook'), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
@@ -30,7 +31,7 @@ export async function GET(request: Request) {
   });
   const webhookResult = await webhookRes.json();
 
-  const clientCommandsRes = await fetch(`https://api.telegram.org/bot${token}/setMyCommands`, {
+  const clientCommandsRes = await fetch(telegramApiUrl(token, 'setMyCommands'), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
@@ -45,7 +46,7 @@ export async function GET(request: Request) {
   });
   const clientCommandsResult = await clientCommandsRes.json();
 
-  const ownerCommandsRes = await fetch(`https://api.telegram.org/bot${token}/setMyCommands`, {
+  const ownerCommandsRes = await fetch(telegramApiUrl(token, 'setMyCommands'), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({

@@ -6,7 +6,7 @@ function uniqueIp() {
   return `198.51.100.${Math.floor(Math.random() * 250) + 1}-${Date.now()}`;
 }
 
-test.describe('POST /api/admin/login', () => {
+test.describe('POST /api/admin/login', { tag: '@api' }, () => {
   let ip: string;
 
   test.beforeEach(() => {

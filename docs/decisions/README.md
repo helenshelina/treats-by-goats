@@ -13,5 +13,6 @@ edited after it is accepted — if it changes, a new record supersedes it.
 | [0005](0005-playwright-test-runner.md) | One Playwright runner with projects per test type | Accepted |
 | [0006](0006-locator-strategy.md) | Locator strategy: user-facing first, test ids where needed | Accepted |
 | [0007](0007-fixtures-and-test-data.md) | Fixtures own test data and clean it up | Accepted |
+| [0008](0008-external-api-mock-server.md) | External APIs are replaced by a local mock server in tests | Accepted |
 
 New record: copy [`template.md`](template.md) to `NNNN-short-title.md`.

@@ -23,7 +23,7 @@ One Playwright Test runner for all levels, with shared fixtures, tags and one HT
 
 | Level | What is checked | Where |
 | --- | --- | --- |
-| **API** | Status codes, response shape, negative cases, data written to the database | `tests/api` |
+| **API** | Status codes, response schemas (Zod), negative cases, data written to the database, requests sent to external APIs | `tests/api` |
 | **Bot** | Fake Telegram updates sent to the webhook; state verified in the database | `tests/bot` |
 | **E2E** | User flows in Desktop Chrome, Android (Pixel 7) and iPhone (WebKit) | `tests/e2e` |
 
@@ -31,6 +31,7 @@ Principles:
 
 - **Tests never touch production.** Local and CI databases are built from migrations and fictional seed data; the `db` fixture refuses any non-local database.
 - **Each test owns its data.** Factories create unique data, fixtures clean it up; seed data is read-only.
+- **External APIs are mocked.** Nova Poshta and Telegram are replaced by a local mock server, so tests never create real shipments or send real messages ([ADR 0008](docs/decisions/0008-external-api-mock-server.md)).
 - **User-facing locators first** (`getByRole`), `data-testid` only where there is no stable role or text.
 - **Every bug fix ships with a regression test** that fails on the old code.
 
@@ -62,7 +63,7 @@ npm run dev                 # http://localhost:3000
 
 | Command | What it does |
 | --- | --- |
-| `npm test` | All tests (starts the app automatically) |
+| `npm test` | All tests (starts the app and the external API mock automatically; stop your own `npm run dev` first) |
 | `npm run test:api` / `test:bot` / `test:e2e` | One level |
 | `npm run test:smoke` | Tests tagged `@smoke` |
 | `npx playwright test --ui` | Interactive mode: run and watch tests step by step |
@@ -91,7 +92,9 @@ app/, components/, lib/    Next.js application
 supabase/                  migrations (schema as code) and seed data
 tests/
   api/  bot/  e2e/         tests by level
-  fixtures/                test.extend: db, cleanup, ordersApi, webhook, pages
+  fixtures/                test.extend: db, cleanup, API clients, externalApis, pages; toMatchSchema
+  schemas/                 Zod schemas of API responses
+  mocks/                   Nova Poshta and Telegram mock server
   pages/                   Page Objects
   data/                    factories and seed references
   utils/                   database client, API helpers, cleanup

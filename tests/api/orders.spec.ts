@@ -1,13 +1,14 @@
 import { test, expect } from '../fixtures';
 import { buildOrder, cartItem, toInternationalPhone } from '../data/orders';
 import { seed } from '../data/seed';
+import { common, orders } from '../schemas';
 
-test.describe('POST /api/orders', () => {
+test.describe('POST /api/orders', { tag: '@api' }, () => {
   test('rejects an order without required fields', { tag: '@smoke' }, async ({ ordersApi }) => {
     const { response, body } = await ordersApi.create({});
 
     expect(response.status()).toBe(400);
-    expect(body).toEqual({ error: expect.any(String) });
+    expect(body).toMatchSchema(common.errorResponse);
   });
 
   test('creates an order and a new client', { tag: '@smoke' }, async ({ ordersApi, db }) => {
@@ -18,7 +19,7 @@ test.describe('POST /api/orders', () => {
     const { response, body } = await ordersApi.create(payload);
 
     expect(response.status()).toBe(200);
-    expect(body).toEqual({ orderId: expect.any(String), orderNumber: expect.any(String) });
+    expect(body).toMatchSchema(orders.createOrderResponse);
 
     const { data: order, error } = await db
       .from('orders')
@@ -44,7 +45,20 @@ test.describe('POST /api/orders', () => {
   });
 });
 
-test.describe('POST /api/orders with a Telegram ref', () => {
+test.describe('POST /api/orders: owner notification', { tag: '@api' }, () => {
+  test('notifies the owner in Telegram about the new order', async ({ ordersApi, externalApis }) => {
+    const payload = buildOrder({ comment: `notify-${Date.now()}` });
+
+    const { body } = await ordersApi.create(payload);
+
+    const call = await externalApis.expectCall({ service: 'telegram', method: 'sendMessage', containing: payload.comment });
+    expect(call.body).toMatchObject({ chat_id: seed.ownerChatId });
+    expect(String(call.body.text)).toContain(body.orderNumber!);
+    expect(JSON.stringify(call.body.reply_markup)).toContain(`contacted:${body.orderId}`);
+  });
+});
+
+test.describe('POST /api/orders with a Telegram ref', { tag: '@api' }, () => {
   test('ignores an unsigned ref and leaves the referenced client untouched', async ({ ordersApi, db }) => {
     const before = await db.from('clients').select('last_order_ref, next_remind_at').eq('id', seed.clients.subscribed.id).single();
 
@@ -56,7 +70,7 @@ test.describe('POST /api/orders with a Telegram ref', () => {
   });
 });
 
-test.describe('POST /api/orders: prices come from the catalog', () => {
+test.describe('POST /api/orders: prices come from the catalog', { tag: '@api' }, () => {
   test('ignores prices and total sent by the client', async ({ ordersApi, db }) => {
     const tampered = cartItem(seed.products.brynza, 2);
     tampered.product.price = 1;
@@ -82,7 +96,7 @@ test.describe('POST /api/orders: prices come from the catalog', () => {
       const { response, body } = await ordersApi.create({ ...buildOrder(), items });
 
       expect(response.status()).toBe(400);
-      expect(body).toEqual({ error: expect.any(String) });
+      expect(body).toMatchSchema(common.errorResponse);
     });
   }
 });

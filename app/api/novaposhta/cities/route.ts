@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { novaPoshtaApiUrl } from '@/lib/external-apis';
 
 type NovaPoshtaCityResponseItem = {
   Ref?: string;
@@ -26,7 +27,7 @@ export async function GET(request: Request) {
       return NextResponse.json([]);
     }
 
-    const response = await fetch('https://api.novaposhta.ua/v2.0/json/', {
+    const response = await fetch(novaPoshtaApiUrl(), {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

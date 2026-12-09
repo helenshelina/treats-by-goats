@@ -1,6 +1,7 @@
 import { createClient } from '@supabase/supabase-js';
 import { isCronAuthorized } from '@/lib/cron-auth';
 import { NextResponse } from 'next/server';
+import { telegramApiUrl } from '@/lib/external-apis';
 
 export const dynamic = 'force-dynamic';
 
@@ -28,7 +29,7 @@ function todayKyiv() {
 
 async function sendTelegramMessage(chatId: string, text: string, keyboard?: object) {
   const token = process.env.TELEGRAM_BOT_TOKEN!;
-  await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+  await fetch(telegramApiUrl(token, 'sendMessage'), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({

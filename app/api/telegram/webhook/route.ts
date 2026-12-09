@@ -22,6 +22,7 @@ import {
 import { requestTtnForOrder } from '@/lib/ttn';
 import { signTgRef } from '@/lib/tg-ref';
 import { findOrCreateClientByPhone } from '@/lib/clients';
+import { telegramApiUrl } from '@/lib/external-apis';
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -66,7 +67,7 @@ const TOKEN = process.env.TELEGRAM_BOT_TOKEN!;
 const OWNER = process.env.TELEGRAM_OWNER_CHAT_ID!;
 
 async function tgPost(method: string, body: object) {
-  const res = await fetch(`https://api.telegram.org/bot${TOKEN}/${method}`, {
+  const res = await fetch(telegramApiUrl(TOKEN, method), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
@@ -114,7 +115,7 @@ async function sendDocumentBuffer(chatId: string | number, bytes: Uint8Array, fi
   if (caption) form.append('caption', caption);
   form.append('document', new Blob([bytes as BlobPart], { type: 'application/pdf' }), filename);
 
-  const res = await fetch(`https://api.telegram.org/bot${TOKEN}/sendDocument`, {
+  const res = await fetch(telegramApiUrl(TOKEN, 'sendDocument'), {
     method: 'POST',
     body: form,
   });

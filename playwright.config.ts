@@ -1,5 +1,6 @@
 import { defineConfig, devices } from '@playwright/test';
 import dotenv from 'dotenv';
+import { mockEnv, testSupplierEnv } from './tests/mocks/config';
 
 dotenv.config({ path: '.env.local', quiet: true });
 
@@ -10,6 +11,7 @@ const baseURL = externalBaseURL ?? `http://localhost:${port}`;
 
 export default defineConfig({
   testDir: './tests',
+  globalSetup: './tests/global-setup.ts',
   fullyParallel: true,
   forbidOnly: isCI,
   retries: isCI ? 2 : 0,
@@ -58,5 +60,6 @@ export default defineConfig({
         url: baseURL,
         reuseExistingServer: !isCI,
         timeout: 180_000,
+        env: { ...testSupplierEnv, ...mockEnv },
       },
 });

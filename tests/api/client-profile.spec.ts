@@ -1,15 +1,17 @@
-import { test, expect } from '../fixtures';
+import { test, expect, expectSchema } from '../fixtures';
 import { seed } from '../data/seed';
 import { signTgRef } from '../../lib/tg-ref';
+import { clients, common } from '../schemas';
 
 const client = seed.clients.subscribed;
 
-test.describe('GET /api/client-profile', () => {
+test.describe('GET /api/client-profile', { tag: '@api' }, () => {
   test('returns the profile for a signed ref from the bot', { tag: '@smoke' }, async ({ request }) => {
     const response = await request.get('/api/client-profile', { params: { ref: signTgRef(client.telegramChatId) } });
 
     expect(response.status()).toBe(200);
-    expect((await response.json()).client).toMatchObject({
+    const body = await expectSchema(response, clients.clientProfileResponse);
+    expect(body.client).toMatchObject({
       first_name: client.firstName,
       last_name: client.lastName,
       phone: client.phone,
@@ -29,7 +31,7 @@ test.describe('GET /api/client-profile', () => {
       const response = await request.get('/api/client-profile', { params });
 
       expect(response.status()).toBe(400);
-      expect(await response.json()).not.toHaveProperty('client');
+      await expectSchema(response, common.errorResponse);
     });
   }
 });
