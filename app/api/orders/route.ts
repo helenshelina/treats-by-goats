@@ -4,6 +4,7 @@ import type { CartItem } from '@/types';
 import { verifyTgRef } from '@/lib/tg-ref';
 import { priceCart } from '@/lib/pricing';
 import { deliveryLocationLine, type DeliveryType } from '@/lib/orders';
+import { telegramApiUrl } from '@/lib/external-apis';
 
 const ORDER_NUMBER_MAX_PER_MONTH = 999;
 
@@ -94,7 +95,7 @@ async function notifyOwnerAboutNewOrder(params: {
     ],
   ];
 
-  const response = await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
+  const response = await fetch(telegramApiUrl(botToken, 'sendMessage'), {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',

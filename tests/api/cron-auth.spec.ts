@@ -4,7 +4,7 @@ const cronSecret = process.env.CRON_SECRET ?? '';
 
 const protectedRoutes = ['/api/cron/test', '/api/cron/daily-digest', '/api/cron/subscriber-reminders', '/api/telegram/setup'];
 
-test.describe('Cron and setup routes: CRON_SECRET', () => {
+test.describe('Cron and setup routes: CRON_SECRET', { tag: '@api' }, () => {
   for (const route of protectedRoutes) {
     test(`${route} rejects the secret in the query string`, async ({ request }) => {
       const response = await request.get(route, { params: { secret: cronSecret } });
