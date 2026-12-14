@@ -76,7 +76,7 @@ Every pull request and every push to `main` runs [`ci.yml`](.github/workflows/ci
 
 1. **Lint & typecheck** — ESLint, `tsc`
 2. **Tests** — local Supabase in the runner, production build of the app, the full Playwright suite in Chromium and WebKit; HTML report and failure traces as artifacts
-3. **Publish test report** — on `main`, the Playwright HTML report is published to [GitHub Pages](https://helenshelina.github.io/treats-by-goats/)
+3. **Test report** — [`report.yml`](.github/workflows/report.yml): after CI finishes on `main`, the Playwright HTML report of that run is published to [GitHub Pages](https://helenshelina.github.io/treats-by-goats/)
 
 ## How the work is organised
 
