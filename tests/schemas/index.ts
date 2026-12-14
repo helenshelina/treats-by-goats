@@ -3,3 +3,4 @@ export * as orders from './orders';
 export * as novaposhta from './novaposhta';
 export * as clients from './clients';
 export * as admin from './admin';
+export * as cron from './cron';
