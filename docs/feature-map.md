@@ -47,9 +47,9 @@ Protected by `proxy.ts` (matcher `/admin/:path*`) with a single shared password
 | `/api/admin/orders/[id]/nakladna` | GET | **none** | Generate nakladna PDF, reserves the next document number |
 | `/api/admin/clients/lookup?phone=` | GET | **none** | Client data + NP address by phone |
 | `/api/cron/daily-digest` | GET | `Authorization: Bearer CRON_SECRET` | Daily owner digest (09:00 Kyiv, DST-safe) |
-| `/api/cron/subscriber-reminders` | GET | Bearer `CRON_SECRET` | Weekly reminders to subscribed clients |
-| `/api/cron/test?secret=` | GET | `CRON_SECRET` in query | Manual digest run |
-| `/api/telegram/setup?secret=` | GET | `CRON_SECRET` in query | Registers webhook + bot command menus |
+| `/api/cron/subscriber-reminders` | GET | Bearer `CRON_SECRET` | Weekly reminders to the owner about subscribers due for a message (10:00 Kyiv) |
+| `/api/cron/test` | GET | Bearer `CRON_SECRET` | Manual digest run (no hour check) |
+| `/api/telegram/setup` | GET | Bearer `CRON_SECRET` | Registers webhook + bot command menus |
 | `/api/telegram/webhook` | POST | `x-telegram-bot-api-secret-token` **only if** `TELEGRAM_WEBHOOK_SECRET` is set | All bot logic (2.4k lines) |
 
 Vercel Cron (`vercel.json`): `daily-digest` at 06:00 UTC daily, `subscriber-reminders` 07:00 UTC Wednesdays.
