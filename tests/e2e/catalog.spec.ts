@@ -4,7 +4,7 @@ import { seed } from '../data/seed';
 const { brynza, largeSet } = seed.products;
 
 test.describe('Catalog', () => {
-  test('shows products from the catalog', { tag: '@smoke' }, async ({ catalogPage }) => {
+  test('shows products from the catalog', { tag: ['@smoke', '@preview'] }, async ({ catalogPage }) => {
     await catalogPage.goto();
 
     await expect(catalogPage.productCard(brynza.name)).toBeVisible();
@@ -12,7 +12,7 @@ test.describe('Catalog', () => {
     await expect(catalogPage.productPrice(brynza.name)).toHaveText(`${brynza.price} грн`);
   });
 
-  test('adding products updates the cart count and total', async ({ catalogPage }) => {
+  test('adding products updates the cart count and total', { tag: '@preview' }, async ({ catalogPage }) => {
     await catalogPage.goto();
     await expect(catalogPage.cartCount).toHaveText('0');
 

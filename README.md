@@ -68,6 +68,7 @@ npm run dev                 # http://localhost:3000
 | `npm test` | All tests (starts the app and the external API mock automatically; stop your own `npm run dev` first) |
 | `npm run test:unit` / `test:api` / `test:bot` / `test:db` / `test:e2e` | One level |
 | `npm run test:smoke` | Tests tagged `@smoke` |
+| `BASE_URL=<url> npm run test:preview` | Read-only `@preview` tests against a deployed app |
 | `npx playwright test --ui` | Interactive mode: run and watch tests step by step |
 | `npm run test:report` | HTML report of the last run |
 | `npm run db:reset` | Rebuild the local database from migrations and seed |
@@ -78,7 +79,8 @@ Every pull request and every push to `main` runs [`ci.yml`](.github/workflows/ci
 
 1. **Lint & typecheck** — ESLint, `tsc`
 2. **Tests** — local Supabase in the runner, production build of the app, the full Playwright suite in Chromium and WebKit; HTML report and failure traces as artifacts
-3. **Test report** — [`report.yml`](.github/workflows/report.yml): after CI finishes on `main`, the Playwright HTML report of that run is published to [GitHub Pages](https://helenshelina.github.io/treats-by-goats/)
+3. **Preview** — [`preview.yml`](.github/workflows/preview.yml): when Vercel finishes a preview deployment of a PR, the `@preview` tests run against it (Protection Bypass for Automation). Previews use a staging database with fictional data, a test Telegram bot and no Nova Poshta key ([ADR 0010](docs/decisions/0010-staging-in-shared-supabase-project.md))
+4. **Test report** — [`report.yml`](.github/workflows/report.yml): after CI finishes on `main`, the Playwright HTML report of that run is published to [GitHub Pages](https://helenshelina.github.io/treats-by-goats/)
 
 ## How the work is organised
 
@@ -89,7 +91,7 @@ Every pull request and every push to `main` runs [`ci.yml`](.github/workflows/ci
 
 ## Monitoring
 
-[`health.yml`](.github/workflows/health.yml) calls `GET /api/health` on production three times a day. The endpoint runs one light database query and answers `200` or `503`. A failed run means the site or the database is down, and GitHub emails the owner. The regular queries also keep the Supabase Free plan project from being paused for inactivity.
+[`health.yml`](.github/workflows/health.yml) calls `GET /api/health` on production and reads one catalog row from the staging database three times a day. The endpoint runs one light database query and answers `200` or `503`. A failed run means the site or the database is down, and GitHub emails the owner. The regular queries also keep both Supabase Free plan projects from being paused for inactivity. [`staging-migrations.yml`](.github/workflows/staging-migrations.yml) applies new migrations to staging after they reach `main`.
 
 ## Repository structure
 
@@ -113,6 +115,7 @@ docs/                      feature map, decisions
 - [x] Local database, Playwright framework, CI on every PR
 - [x] Security review of the existing product and fixes
 - [ ] API tests for every route with schema validation, DB/RLS tests, full bot workflow
-- [ ] E2E checkout flows (BDD), tests against Vercel preview, nightly regression, production smoke
+- [x] Staging database and tests against Vercel preview
+- [ ] E2E checkout flows (BDD), nightly regression, production smoke
 - [ ] Accessibility, visual regression, performance (k6), security scans
 - [ ] Monitoring, alerting and runbooks; AWS backups
