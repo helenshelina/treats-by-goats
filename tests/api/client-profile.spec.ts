@@ -18,17 +18,17 @@ test.describe('GET /api/client-profile', { tag: '@api' }, () => {
     });
   });
 
-  const rejected: Array<[string, Record<string, string>]> = [
-    ['no ref', {}],
-    ['a bare chat id (old link format)', { ref: client.telegramChatId }],
-    ['a bare chat id in the old parameter', { chat_id: client.telegramChatId }],
-    ['a forged signature', { ref: `${client.telegramChatId}.${'0'.repeat(32)}` }],
-    ['a signature of another chat id', { ref: `${client.telegramChatId}.${signTgRef('999').split('.')[1]}` }],
+  const rejected: Array<[string, () => Record<string, string>]> = [
+    ['no ref', () => ({})],
+    ['a bare chat id (old link format)', () => ({ ref: client.telegramChatId })],
+    ['a bare chat id in the old parameter', () => ({ chat_id: client.telegramChatId })],
+    ['a forged signature', () => ({ ref: `${client.telegramChatId}.${'0'.repeat(32)}` })],
+    ['a signature of another chat id', () => ({ ref: `${client.telegramChatId}.${signTgRef('999').split('.')[1]}` })],
   ];
 
   for (const [name, params] of rejected) {
     test(`rejects ${name}`, async ({ request }) => {
-      const response = await request.get('/api/client-profile', { params });
+      const response = await request.get('/api/client-profile', { params: params() });
 
       expect(response.status()).toBe(400);
       await expectSchema(response, common.errorResponse);

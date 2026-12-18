@@ -1,6 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 import dotenv from 'dotenv';
 import { mockEnv, testSupplierEnv } from './tests/mocks/config';
+import { vercelBypassStatePath } from './tests/utils/vercel-bypass';
 
 dotenv.config({ path: '.env.local', quiet: true });
 
@@ -8,6 +9,7 @@ const isCI = !!process.env.CI;
 const port = Number(process.env.PORT ?? 3000);
 const externalBaseURL = process.env.BASE_URL;
 const baseURL = externalBaseURL ?? `http://localhost:${port}`;
+const vercelBypass = !!externalBaseURL && !!process.env.VERCEL_AUTOMATION_BYPASS_SECRET;
 
 export default defineConfig({
   testDir: './tests',
@@ -22,6 +24,7 @@ export default defineConfig({
 
   use: {
     baseURL,
+    storageState: vercelBypass ? vercelBypassStatePath : undefined,
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
     video: 'retain-on-failure',

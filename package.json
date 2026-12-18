@@ -17,6 +17,7 @@
     "test:api": "playwright test --project=api",
     "test:e2e": "playwright test --project=e2e-chromium --project=e2e-mobile --project=e2e-mobile-safari",
     "test:smoke": "playwright test --grep @smoke",
+    "test:preview": "playwright test --grep @preview --project=api --project=e2e-chromium --project=e2e-mobile",
     "test:report": "playwright show-report",
     "typecheck": "tsc --noEmit",
     "test:bot": "playwright test --project=bot",
