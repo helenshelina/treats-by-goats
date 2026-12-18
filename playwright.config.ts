@@ -41,6 +41,10 @@ export default defineConfig({
       testDir: './tests/bot',
     },
     {
+      name: 'db',
+      testDir: './tests/db',
+    },
+    {
       name: 'e2e-chromium',
       testDir: './tests/e2e',
       use: { ...devices['Desktop Chrome'] },
