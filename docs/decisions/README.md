@@ -15,5 +15,6 @@ edited after it is accepted — if it changes, a new record supersedes it.
 | [0007](0007-fixtures-and-test-data.md) | Fixtures own test data and clean it up | Accepted |
 | [0008](0008-external-api-mock-server.md) | External APIs are replaced by a local mock server in tests | Accepted |
 | [0009](0009-database-and-rls-tests.md) | Database and RLS tests use the anon key and a SQL schema guard | Accepted |
+| [0010](0010-staging-in-shared-supabase-project.md) | Staging lives in the public schema of a shared Supabase project | Accepted |
 
 New record: copy [`template.md`](template.md) to `NNNN-short-title.md`.
