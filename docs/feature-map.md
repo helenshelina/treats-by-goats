@@ -49,6 +49,7 @@ Protected by `proxy.ts` (matcher `/admin/:path*`) with a single shared password
 | `/api/cron/daily-digest` | GET | `Authorization: Bearer CRON_SECRET` | Daily owner digest (09:00 Kyiv, DST-safe) |
 | `/api/cron/subscriber-reminders` | GET | Bearer `CRON_SECRET` | Weekly reminders to the owner about subscribers due for a message (10:00 Kyiv) |
 | `/api/cron/test` | GET | Bearer `CRON_SECRET` | Manual digest run (no hour check) |
+| `/api/health` | GET | — | Health check: one database query, `200` or `503` (called by `health.yml`) |
 | `/api/telegram/setup` | GET | Bearer `CRON_SECRET` | Registers webhook + bot command menus |
 | `/api/telegram/webhook` | POST | `x-telegram-bot-api-secret-token` **only if** `TELEGRAM_WEBHOOK_SECRET` is set | All bot logic (2.4k lines) |
 

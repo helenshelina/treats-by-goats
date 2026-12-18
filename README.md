@@ -86,6 +86,10 @@ Every pull request and every push to `main` runs [`ci.yml`](.github/workflows/ci
 - Decisions with trade-offs are recorded in [`docs/decisions`](docs/decisions) (ADRs).
 - [`docs/feature-map.md`](docs/feature-map.md) maps pages, API routes, bot commands and data — the input for the test plan.
 
+## Monitoring
+
+[`health.yml`](.github/workflows/health.yml) calls `GET /api/health` on production three times a day. The endpoint runs one light database query and answers `200` or `503`. A failed run means the site or the database is down, and GitHub emails the owner. The regular queries also keep the Supabase Free plan project from being paused for inactivity.
+
 ## Repository structure
 
 ```
