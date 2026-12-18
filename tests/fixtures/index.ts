@@ -1,11 +1,12 @@
 import { test as base, expect as baseExpect, type APIRequestContext, type APIResponse } from '@playwright/test';
 import type { SupabaseClient } from '@supabase/supabase-js';
+import type { Client as SqlClient } from 'pg';
 import { z } from 'zod';
 import { CatalogPage } from '../pages/CatalogPage';
 import { loginAsAdmin } from '../utils/admin-api';
 import { AdminOrdersApi } from '../utils/admin-orders-api';
 import { Cleanup } from '../utils/cleanup';
-import { createAdminClient } from '../utils/db';
+import { connectSql, createAdminClient, createAnonClient } from '../utils/db';
 import { ExternalApis } from '../utils/external-apis';
 import { OrdersApi } from '../utils/orders-api';
 import { TelegramWebhook } from '../utils/telegram-webhook';
@@ -22,12 +23,30 @@ type TestFixtures = {
 
 type WorkerFixtures = {
   db: SupabaseClient;
+  anonDb: SupabaseClient;
+  sql: SqlClient;
 };
 
 export const test = base.extend<TestFixtures, WorkerFixtures>({
   db: [
     async ({}, use) => {
       await use(createAdminClient());
+    },
+    { scope: 'worker' },
+  ],
+
+  anonDb: [
+    async ({}, use) => {
+      await use(createAnonClient());
+    },
+    { scope: 'worker' },
+  ],
+
+  sql: [
+    async ({}, use) => {
+      const client = await connectSql();
+      await use(client);
+      await client.end();
     },
     { scope: 'worker' },
   ],
