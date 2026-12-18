@@ -46,7 +46,7 @@ Protected by `proxy.ts` (matcher `/admin/:path*`) with a single shared password
 | `/api/admin/orders/[id]/ttn` | POST | **none** | Generate TTN for an order |
 | `/api/admin/orders/[id]/nakladna` | GET | **none** | Generate nakladna PDF, reserves the next document number |
 | `/api/admin/clients/lookup?phone=` | GET | **none** | Client data + NP address by phone |
-| `/api/cron/daily-digest` | GET | `Authorization: Bearer CRON_SECRET` | Daily owner digest at 09:00 Kyiv; sent only when an order needs the owner |
+| `/api/cron/daily-digest` | GET | `Authorization: Bearer CRON_SECRET` | Daily owner digest at 09:00 Kyiv: every order that is not shipped, completed or cancelled; nothing is sent when there are none |
 | `/api/cron/subscriber-reminders` | GET | Bearer `CRON_SECRET` | Weekly reminders to the owner about subscribers due for a message (10:00 Kyiv) |
 | `/api/cron/test` | GET | Bearer `CRON_SECRET` | Manual digest run (no hour check) |
 | `/api/telegram/setup` | GET | Bearer `CRON_SECRET` | Registers webhook + bot command menus |

@@ -23,7 +23,7 @@ One Playwright Test runner for all levels, with shared fixtures, tags and one HT
 
 | Level | What is checked | Where |
 | --- | --- | --- |
-| **Unit** | Pure logic without the app: cron schedule vs Kyiv time all year round, daily digest rules and text | `tests/unit` |
+| **Unit** | Pure logic without the app: cron schedule vs Kyiv time all year round, which orders the daily digest lists, digest text | `tests/unit` |
 | **API** | Status codes, response schemas (Zod), negative cases, data written to the database, requests sent to external APIs | `tests/api` |
 | **Bot** | Fake Telegram updates sent to the webhook; state verified in the database | `tests/bot` |
 | **E2E** | User flows in Desktop Chrome, Android (Pixel 7) and iPhone (WebKit) | `tests/e2e` |

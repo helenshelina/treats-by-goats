@@ -1,7 +1,7 @@
 import { createClient } from '@supabase/supabase-js';
 import { telegramApiUrl } from '@/lib/external-apis';
 
-export type DigestOrderStatus = 'new' | 'contacted' | 'amount_ready' | 'sum_sent' | 'paid' | 'shipped' | 'cancelled';
+export type DigestOrderStatus = 'new' | 'contacted' | 'amount_ready' | 'sum_sent' | 'paid' | 'shipped' | 'completed' | 'cancelled';
 
 export type DigestOrderRow = {
   id: string;
@@ -12,7 +12,7 @@ export type DigestOrderRow = {
   estimated_total: number | null;
   final_total: number | null;
   ttn: string | null;
-  status: DigestOrderStatus;
+  status: DigestOrderStatus | null;
 };
 
 export type DigestOrderWithNumber = DigestOrderRow & {
@@ -21,10 +21,10 @@ export type DigestOrderWithNumber = DigestOrderRow & {
 
 export const ACTIVE_DIGEST_STATUSES: DigestOrderStatus[] = ['new', 'contacted', 'amount_ready', 'sum_sent', 'paid'];
 
-export const OWNER_ACTION_STATUSES: DigestOrderStatus[] = ['new', 'contacted', 'amount_ready', 'paid'];
+export const CLOSED_ORDER_STATUSES: DigestOrderStatus[] = ['shipped', 'completed', 'cancelled'];
 
-export function needsOwnerAction(orders: Pick<DigestOrderRow, 'status'>[]) {
-  return orders.some((order) => OWNER_ACTION_STATUSES.includes(order.status));
+export function isOpenOrder(order: Pick<DigestOrderRow, 'status'>) {
+  return !order.status || !CLOSED_ORDER_STATUSES.includes(order.status);
 }
 
 function formatMoney(value: number | null | undefined) {
@@ -69,6 +69,10 @@ function digestWaitingLine(order: DigestOrderWithNumber) {
 function digestReadyLine(order: DigestOrderWithNumber) {
   const ttn = order.ttn ? `ТТН ${order.ttn}` : 'ТТН не вказана';
   return `• #${order.order_number} ${shortName(order)} — ${ttn}, ${formatMoney(order.final_total ?? order.estimated_total ?? order.total)}`;
+}
+
+function digestOtherLine(order: DigestOrderWithNumber) {
+  return `• #${order.order_number} ${shortName(order)} — статус «${order.status ?? 'не вказано'}», перевірити`;
 }
 
 function monthDayLabel(dateIso: string) {
@@ -139,7 +143,7 @@ export async function loadActiveOrdersForDigest() {
   const { data, error } = await db
     .from('orders')
     .select('id, created_at, first_name, last_name, total, estimated_total, final_total, ttn, status')
-    .in('status', ACTIVE_DIGEST_STATUSES)
+    .or(`status.is.null,status.not.in.(${CLOSED_ORDER_STATUSES.join(',')})`)
     .order('created_at', { ascending: true })
     .order('id', { ascending: true });
 
@@ -154,6 +158,7 @@ export function buildDailyDigestText(orders: DigestOrderWithNumber[], now = new 
   const action = orders.filter((order) => order.status === 'new' || order.status === 'contacted' || order.status === 'amount_ready');
   const waiting = orders.filter((order) => order.status === 'sum_sent');
   const ready = orders.filter((order) => order.status === 'paid');
+  const other = orders.filter((order) => !order.status || !ACTIVE_DIGEST_STATUSES.includes(order.status));
 
   const lines: string[] = [`📋 Замовлення — ${monthDayLabel(now.toISOString())}`, ''];
 
@@ -172,6 +177,12 @@ export function buildDailyDigestText(orders: DigestOrderWithNumber[], now = new 
   if (ready.length) {
     lines.push('✅ ГОТОВІ ДО ВІДПРАВКИ:');
     ready.forEach((order) => lines.push(digestReadyLine(order)));
+    lines.push('');
+  }
+
+  if (other.length) {
+    lines.push('❓ ІНШИЙ СТАТУС:');
+    other.forEach((order) => lines.push(digestOtherLine(order)));
     lines.push('');
   }
 
@@ -232,10 +243,6 @@ export async function runDailyDigest(options?: { skipHourCheck?: boolean }) {
 
   if (!orders.length) {
     return { ok: true, skipped: 'No active orders' } as const;
-  }
-
-  if (!needsOwnerAction(orders)) {
-    return { ok: true, skipped: 'No orders need action' } as const;
   }
 
   const text = buildDailyDigestText(orders);
