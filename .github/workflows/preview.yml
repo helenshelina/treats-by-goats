@@ -1,0 +1,47 @@
+name: Preview
+
+on:
+  deployment_status:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: preview-${{ github.event.deployment.sha }}
+  cancel-in-progress: true
+
+jobs:
+  smoke:
+    name: Smoke on Vercel preview
+    if: ${{ github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'Preview' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+
+      - name: Read Playwright version
+        id: playwright
+        run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+
+      - name: Run @preview tests against the deployment
+        env:
+          BASE_URL: ${{ github.event.deployment_status.environment_url || github.event.deployment_status.target_url }}
+          VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+        run: >
+          docker run --rm --ipc host
+          -v "$PWD":/work -w /work -e CI=true -e BASE_URL -e VERCEL_AUTOMATION_BYPASS_SECRET
+          mcr.microsoft.com/playwright:v${{ steps.playwright.outputs.version }}-noble
+          npm run test:preview
+
+      - name: Upload HTML report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: preview-playwright-report
+          path: playwright-report/
+          retention-days: 14

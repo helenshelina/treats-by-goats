@@ -1,0 +1,33 @@
+name: Staging migrations
+
+on:
+  push:
+    branches: [main]
+    paths: ['supabase/migrations/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: staging-migrations
+  cancel-in-progress: false
+
+jobs:
+  push:
+    name: Apply new migrations to staging
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      STAGING_DB_URL: ${{ secrets.STAGING_DB_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Pending migrations
+        run: npx supabase db push --db-url "$STAGING_DB_URL" --dry-run
+      - name: Apply
+        run: npx supabase db push --db-url "$STAGING_DB_URL"

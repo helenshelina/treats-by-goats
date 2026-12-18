@@ -1,4 +1,4 @@
-name: Production health
+name: Health
 
 on:
   schedule:
@@ -9,7 +9,7 @@ permissions:
   contents: read
 
 jobs:
-  check:
+  production:
     name: Site and database are up
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -19,3 +19,18 @@ jobs:
           curl --fail-with-body --silent --show-error \
             --retry 3 --retry-delay 20 --retry-all-errors --max-time 30 \
             https://treats-by-goats.farm/api/health
+
+  staging:
+    name: Staging database is up
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      STAGING_SUPABASE_URL: ${{ vars.STAGING_SUPABASE_URL }}
+      STAGING_SUPABASE_ANON_KEY: ${{ vars.STAGING_SUPABASE_ANON_KEY }}
+    steps:
+      - name: Read one product from the staging catalog
+        run: |
+          curl --fail-with-body --silent --show-error \
+            --retry 3 --retry-delay 20 --retry-all-errors --max-time 30 \
+            -H "apikey: $STAGING_SUPABASE_ANON_KEY" \
+            "$STAGING_SUPABASE_URL/rest/v1/catalog?select=id&limit=1"
