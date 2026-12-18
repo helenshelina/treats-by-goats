@@ -1,6 +1,9 @@
 import { test, expect } from '../fixtures';
 import { buildOrder, toInternationalPhone, uniquePhone } from '../data/orders';
 
+const SIMULTANEOUS_ORDERS = 5;
+const RACE_ROUNDS = 10;
+
 function spacedPhone(local: string): string {
   return `+38 (${local.slice(0, 3)}) ${local.slice(3, 6)}-${local.slice(6, 8)}-${local.slice(8)}`;
 }
@@ -69,7 +72,7 @@ test.describe('Orders and clients: data consistency', { tag: '@db' }, () => {
   });
 
   test(
-    'two simultaneous orders with the same phone create one client',
+    'simultaneous orders with the same phone create one client',
     {
       annotation: {
         type: 'issue',
@@ -78,12 +81,19 @@ test.describe('Orders and clients: data consistency', { tag: '@db' }, () => {
     },
     async ({ ordersApi, db }) => {
       test.fail(true, 'Known bug #56: concurrent orders create duplicate clients');
-      const phone = uniquePhone();
-      const results = await Promise.all([ordersApi.create(buildOrder({ phoneNumber: phone })), ordersApi.create(buildOrder({ phoneNumber: phone }))]);
-      expect(results.map((r) => r.response.status())).toEqual([200, 200]);
+      const statuses: number[] = [];
+      const clientsPerPhone: number[] = [];
+      for (let round = 0; round < RACE_ROUNDS; round++) {
+        const phone = uniquePhone();
+        const results = await Promise.all(Array.from({ length: SIMULTANEOUS_ORDERS }, () => ordersApi.create(buildOrder({ phoneNumber: phone }))));
+        statuses.push(...results.map((r) => r.response.status()));
 
-      const { data: clients } = await db.from('clients').select('id').eq('phone', toInternationalPhone(phone));
-      expect(clients).toHaveLength(1);
+        const { data: clients } = await db.from('clients').select('id').eq('phone', toInternationalPhone(phone));
+        clientsPerPhone.push(clients?.length ?? 0);
+      }
+
+      expect(clientsPerPhone).toEqual(Array(RACE_ROUNDS).fill(1));
+      expect(statuses).toEqual(Array(RACE_ROUNDS * SIMULTANEOUS_ORDERS).fill(200));
     },
   );
 });
