@@ -21,6 +21,12 @@ export type DigestOrderWithNumber = DigestOrderRow & {
 
 export const ACTIVE_DIGEST_STATUSES: DigestOrderStatus[] = ['new', 'contacted', 'amount_ready', 'sum_sent', 'paid'];
 
+export const OWNER_ACTION_STATUSES: DigestOrderStatus[] = ['new', 'contacted', 'amount_ready', 'paid'];
+
+export function needsOwnerAction(orders: Pick<DigestOrderRow, 'status'>[]) {
+  return orders.some((order) => OWNER_ACTION_STATUSES.includes(order.status));
+}
+
 function formatMoney(value: number | null | undefined) {
   if (value === null || value === undefined || Number.isNaN(Number(value))) {
     return '0 грн';
@@ -226,6 +232,10 @@ export async function runDailyDigest(options?: { skipHourCheck?: boolean }) {
 
   if (!orders.length) {
     return { ok: true, skipped: 'No active orders' } as const;
+  }
+
+  if (!needsOwnerAction(orders)) {
+    return { ok: true, skipped: 'No orders need action' } as const;
   }
 
   const text = buildDailyDigestText(orders);

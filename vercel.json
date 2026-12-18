@@ -6,8 +6,16 @@
       "schedule": "0 6 * * *"
     },
     {
+      "path": "/api/cron/daily-digest",
+      "schedule": "0 7 * * *"
+    },
+    {
       "path": "/api/cron/subscriber-reminders",
       "schedule": "0 7 * * 3"
+    },
+    {
+      "path": "/api/cron/subscriber-reminders",
+      "schedule": "0 8 * * 3"
     }
   ]
 }

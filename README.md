@@ -23,6 +23,7 @@ One Playwright Test runner for all levels, with shared fixtures, tags and one HT
 
 | Level | What is checked | Where |
 | --- | --- | --- |
+| **Unit** | Pure logic without the app: cron schedule vs Kyiv time all year round, daily digest rules and text | `tests/unit` |
 | **API** | Status codes, response schemas (Zod), negative cases, data written to the database, requests sent to external APIs | `tests/api` |
 | **Bot** | Fake Telegram updates sent to the webhook; state verified in the database | `tests/bot` |
 | **E2E** | User flows in Desktop Chrome, Android (Pixel 7) and iPhone (WebKit) | `tests/e2e` |
@@ -64,7 +65,7 @@ npm run dev                 # http://localhost:3000
 | Command | What it does |
 | --- | --- |
 | `npm test` | All tests (starts the app and the external API mock automatically; stop your own `npm run dev` first) |
-| `npm run test:api` / `test:bot` / `test:e2e` | One level |
+| `npm run test:unit` / `test:api` / `test:bot` / `test:e2e` | One level |
 | `npm run test:smoke` | Tests tagged `@smoke` |
 | `npx playwright test --ui` | Interactive mode: run and watch tests step by step |
 | `npm run test:report` | HTML report of the last run |
@@ -91,7 +92,7 @@ Every pull request and every push to `main` runs [`ci.yml`](.github/workflows/ci
 app/, components/, lib/    Next.js application
 supabase/                  migrations (schema as code) and seed data
 tests/
-  api/  bot/  e2e/         tests by level
+  unit/  api/  bot/  e2e/  tests by level
   fixtures/                test.extend: db, cleanup, API clients, externalApis, pages; toMatchSchema
   schemas/                 Zod schemas of API responses
   mocks/                   Nova Poshta and Telegram mock server
