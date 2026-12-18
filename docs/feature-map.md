@@ -46,14 +46,14 @@ Protected by `proxy.ts` (matcher `/admin/:path*`) with a single shared password
 | `/api/admin/orders/[id]/ttn` | POST | **none** | Generate TTN for an order |
 | `/api/admin/orders/[id]/nakladna` | GET | **none** | Generate nakladna PDF, reserves the next document number |
 | `/api/admin/clients/lookup?phone=` | GET | **none** | Client data + NP address by phone |
-| `/api/cron/daily-digest` | GET | `Authorization: Bearer CRON_SECRET` | Daily owner digest (09:00 Kyiv, DST-safe) |
+| `/api/cron/daily-digest` | GET | `Authorization: Bearer CRON_SECRET` | Daily owner digest at 09:00 Kyiv: every order that is not shipped, completed or cancelled; nothing is sent when there are none |
 | `/api/cron/subscriber-reminders` | GET | Bearer `CRON_SECRET` | Weekly reminders to the owner about subscribers due for a message (10:00 Kyiv) |
 | `/api/cron/test` | GET | Bearer `CRON_SECRET` | Manual digest run (no hour check) |
 | `/api/health` | GET | — | Health check: one database query, `200` or `503` (called by `health.yml`) |
 | `/api/telegram/setup` | GET | Bearer `CRON_SECRET` | Registers webhook + bot command menus |
 | `/api/telegram/webhook` | POST | `x-telegram-bot-api-secret-token` **only if** `TELEGRAM_WEBHOOK_SECRET` is set | All bot logic (2.4k lines) |
 
-Vercel Cron (`vercel.json`): `daily-digest` at 06:00 UTC daily, `subscriber-reminders` 07:00 UTC Wednesdays.
+Vercel Cron (`vercel.json`): `daily-digest` at 06:00 and 07:00 UTC daily, `subscriber-reminders` at 07:00 and 08:00 UTC on Wednesdays. Two runs per job cover summer and winter time; the Kyiv-hour check in the route lets exactly one through.
 
 ## 4. Telegram bot (webhook, `app/api/telegram/webhook/route.ts`)
 

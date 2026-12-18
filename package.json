@@ -13,6 +13,7 @@
     "db:reset": "supabase db reset",
     "db:status": "supabase status",
     "test": "playwright test",
+    "test:unit": "playwright test --project=unit",
     "test:api": "playwright test --project=api",
     "test:e2e": "playwright test --project=e2e-chromium --project=e2e-mobile --project=e2e-mobile-safari",
     "test:smoke": "playwright test --grep @smoke",
